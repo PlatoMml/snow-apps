@@ -146,11 +146,12 @@
         "GlobalMouseAction",
         "MouseOperation",
         "Action",
-        "Custom"
+        "Custom",
+        "NumericPresets"
       ]
     },
     "settings_action_bindings": {
-      "adapter": "registry fieldForAction, settings_action dispatches SettingsRuntimeSession.triggerAction",
+      "adapter": "settings_action dispatches SettingsRuntimeSession.triggerAction for automation-enabled actions. OpenDefaultApps requires local interaction and is disabled in settings_get.",
       "members": [
         "RestartAsAdministrator",
         "ClearCaptureHistory",
@@ -159,7 +160,8 @@
         "ClearRecordingTemp",
         "ExportLogs",
         "ExportConfiguration",
-        "ImportConfiguration"
+        "ImportConfiguration",
+        "OpenDefaultApps"
       ]
     },
     "settings_custom_renderers": {
@@ -171,6 +173,7 @@
         "PermissionInputMonitoring",
         "PermissionMicrophone",
         "StorageStatus",
+        "SpecificApps",
         "DrawingToolbarEditor",
         "ScreenshotToolbarEditor",
         "RecordingToolbarEditor",
@@ -179,7 +182,8 @@
         "TrayMenuOptions",
         "FloatingToolbarEditor",
         "RadialMenuEditor",
-        "CloudUploadConfigurations"
+        "CloudUploadConfigurations",
+        "SpecificApps"
       ]
     },
     "canvas_style_sources": {

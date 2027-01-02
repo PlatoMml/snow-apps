@@ -869,6 +869,7 @@ void builtInCatalogIsCompleteAndValid() {
         QStringLiteral("system.launch-as-administrator"),
         QStringLiteral("system.restart-as-administrator"),
         QStringLiteral("system.context-menu-mode"),
+        QStringLiteral("system.default-app"),
         QStringLiteral("system.context-menu-options"),
         QStringLiteral("system.context-menu-merge"),
         QStringLiteral("windows-context-menu-shortcut.pin_to_screen"),
@@ -1439,7 +1440,7 @@ void builtInCatalogIsCompleteAndValid() {
     require(cursorType != nullptr &&
                 cursorType->title.translated() == QStringLiteral("Crosshair cursor type") &&
                 cursorType->configurationKey == QStringLiteral("drawing/crosshair_cursor_type") &&
-                drawingSettingsSection.items.size() == 11 &&
+                drawingSettingsSection.items.size() == 14 &&
                 drawingSettingsSection.items.at(4).id == cursorType->id,
             "crosshair cursor type must immediately follow Delete text after the cursor");
     const auto& cursorSelect = std::get<settings::SettingsSelectDefinition>(cursorType->payload);
@@ -1516,9 +1517,8 @@ void builtInCatalogIsCompleteAndValid() {
                             .colorCount == 5,
                 "stroke, fill and highlight palettes expose five resettable color settings");
     }
-    const auto& highlightPresets = drawingSettingsSection.items.constLast();
-    require(drawingSettingsSection.items.at(drawingSettingsSection.items.size() - 2).id ==
-                    QStringLiteral("drawing.fill-color-presets") &&
+    const auto& highlightPresets = drawingSettingsSection.items.at(10);
+    require(drawingSettingsSection.items.at(9).id == QStringLiteral("drawing.fill-color-presets") &&
                 highlightPresets.id == QStringLiteral("drawing.highlight-color-presets") &&
                 highlightPresets.title.translated() == QStringLiteral("Highlight color presets") &&
                 highlightPresets.configurationKey ==
@@ -1526,6 +1526,17 @@ void builtInCatalogIsCompleteAndValid() {
                 std::get<settings::SettingsColorPaletteDefinition>(highlightPresets.payload)
                         .buttonLabel.translated() == QStringLiteral("Highlight color preset %1"),
             "highlight presets must immediately follow fill presets with accessible slot labels");
+    using storage::drawing_presets::Group;
+    int presetIndex = 11;
+    for (const auto group : {Group::StrokeWidth, Group::Size, Group::WatermarkFontSize}) {
+        const auto* field = paletteRegistry.fieldForNumericPresets(group);
+        const auto& item = drawingSettingsSection.items.at(presetIndex++);
+        require(field && field->id == item.id &&
+                    field->reset == settings::SettingsSectionReset::AnnotationTools &&
+                    std::get<settings::SettingsNumericPresetsDefinition>(item.payload).binding ==
+                        group,
+                "numeric presets follow highlight colors in drawing settings and reset with them");
+    }
 
     require(
         !catalog.item({QStringLiteral("pinned-windows"), QStringLiteral("pin-to-screen-settings"),
@@ -1665,16 +1676,25 @@ void builtInCatalogIsCompleteAndValid() {
                 quality.binding == settings::SettingsSliderBinding::ScreenshotImageQuality &&
                 quality.suffix.translated() == QStringLiteral("%"),
             "image compression and quality controls must expose their fixed settings bindings");
+    const auto* pdfOrientation =
+        catalog.item({QStringLiteral("files-history"), QStringLiteral("screenshots"),
+                      QStringLiteral("screenshot-output.pdf-orientation")});
+    require(pdfOrientation && storagePage->sections.at(0).items.at(8).id == pdfOrientation->id,
+            "PDF orientation follows the default page size");
     const auto& paper = std::get<settings::SettingsSelectDefinition>(pdfPageSize->payload);
+    const auto& direction = std::get<settings::SettingsSelectDefinition>(pdfOrientation->payload);
     require(paper.binding == settings::SettingsSelectBinding::ScreenshotPdfPageSize &&
-                paper.options.size() == 3 &&
-                paper.options[0].value == QStringLiteral("image_size") &&
-                paper.options[0].label.translated() == QStringLiteral("Image size") &&
-                paper.options[1].value == QStringLiteral("a4_portrait") &&
-                paper.options[1].label.translated() == QStringLiteral("Portrait A4") &&
-                paper.options[2].value == QStringLiteral("a4_landscape") &&
-                paper.options[2].label.translated() == QStringLiteral("Landscape A4"),
-            "PDF page options must expose the specified order and labels");
+                paper.options.size() == 7 &&
+                std::none_of(
+                    paper.options.cbegin(), paper.options.cend(),
+                    [](const auto& option) { return option.value == QStringLiteral("custom"); }) &&
+                direction.binding == settings::SettingsSelectBinding::ScreenshotPdfOrientation &&
+                paper.control == settings::SettingsSelectDefinition::Control::Dropdown &&
+                direction.control == settings::SettingsSelectDefinition::Control::Segmented &&
+                direction.options.size() == 2 &&
+                direction.options[0].value == QStringLiteral("portrait") &&
+                direction.options[1].value == QStringLiteral("landscape"),
+            "PDF defaults use a paper dropdown and two orientation segments");
 
     const auto* systemPage = catalog.page(QStringLiteral("general"));
     const auto* proxy = catalog.item({QStringLiteral("connections-services"),
@@ -3537,7 +3557,7 @@ void searchIndexIsGeneratedAndRanked() {
     };
     require(hasFloatingSection(QStringLiteral("desktop-tools"), QStringLiteral("floating-toolbar")),
             "settings search finds the unified floating toolbar section");
-    const auto pdfPaper = index.search(QStringLiteral("Landscape A4"));
+    const auto pdfPaper = index.search(QStringLiteral("A4"));
     require(!pdfPaper.isEmpty() && pdfPaper.constFirst().location.itemId ==
                                        QStringLiteral("screenshot-output.pdf-page-size"),
             "PDF paper options must be discoverable through settings search");
@@ -4013,6 +4033,13 @@ void registryCompilesOwnedIndexesAndProviderPlans() {
                                                   descriptor.definition->payload)
                                                   .binding) == &descriptor,
                 "color palette bindings must resolve through the registry index");
+            break;
+        case settings::SettingsFieldKind::NumericPresets:
+            require(registry.fieldForNumericPresets(
+                        std::get<settings::SettingsNumericPresetsDefinition>(
+                            descriptor.definition->payload)
+                            .binding) == &descriptor,
+                    "numeric presets resolve through the registry index");
             break;
         case settings::SettingsFieldKind::Radio:
             require(registry.fieldForRadio(
@@ -4722,9 +4749,24 @@ int main(int argc, char** argv) {
             "macOS must omit Windows-only administrator controls");
 #else
     bool foundAdministratorControls = false;
+    bool foundDefaultApp = false;
     for (const auto& page : adminCatalog.pages()) {
         for (const auto& section : page.sections) {
             for (qsizetype i = 0; i + 2 < section.items.size(); ++i) {
+                if (section.items[i].id == u"system.default-app") {
+                    const auto& item = section.items[i];
+                    foundDefaultApp =
+                        page.id == u"general" && section.id == u"system-general" &&
+                        section.items[i + 1].id == u"system.context-menu-options" &&
+                        item.title.translated() == u"Default app" &&
+                        item.description.translated() ==
+                            u"Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to "
+                            u"quickly launch it with system screenshot shortcuts" &&
+                        std::get<settings::SettingsActionDefinition>(item.payload).binding ==
+                            settings::SettingsActionBinding::OpenDefaultApps &&
+                        !std::get<settings::SettingsActionDefinition>(item.payload)
+                             .automationEnabled;
+                }
                 if (section.items[i].id != u"system.auto-start-at-boot")
                     continue;
                 require(section.items[i + 1].id == u"system.launch-as-administrator" &&
@@ -4738,6 +4780,14 @@ int main(int argc, char** argv) {
             }
         }
     }
+    const auto* screenshots = adminCatalog.page(QStringLiteral("screenshots"));
+    require(screenshots && std::ranges::none_of(screenshots->relatedLinks,
+                                                [](const auto& link) {
+                                                    return link.location.itemId ==
+                                                           u"system.default-app";
+                                                }),
+            "the screenshot settings panel must not duplicate the shortcut editor link");
+    require(foundDefaultApp, "the Windows Default app action precedes Explorer options");
     require(foundAdministratorControls,
             "administrator controls must exist in the settings catalog");
 #endif

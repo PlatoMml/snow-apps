@@ -8,6 +8,7 @@
 #include "snow_shot/presentation/globalmousetypes.h"
 #include "snow_shot/presentation/translatabletext.h"
 
+#include "snow_shot/storage/drawingpresets.h"
 #include "snow_shot/storage/exporttasks.h"
 #include <QMetaType>
 #include <QHash>
@@ -118,6 +119,7 @@ enum class SettingsSelectBinding {
     HistoryCompressionLevel,
     PinnedHistoryCompressionLevel,
     ScreenshotPdfPageSize,
+    ScreenshotPdfOrientation,
     ScreenshotSaveAsFileDialog,
     TrayLeftClickAction,
     TrayMiddleClickAction,
@@ -137,11 +139,14 @@ enum class SettingsSelectBinding {
 };
 
 struct SettingsSelectDefinition {
+    enum class Control { Dropdown, Segmented };
+
     SettingsSelectBinding binding = SettingsSelectBinding::Theme;
     SettingsSelectSource source = SettingsSelectSource::Fixed;
     QVector<SettingsOptionDefinition> options;
     TranslatableText placeholder{};
     bool fitPopupToContents = false;
+    Control control = Control::Dropdown;
 
     [[nodiscard]] bool refreshOnOpen() const {
         return source == SettingsSelectSource::TranslationServices ||
@@ -328,6 +333,11 @@ struct SettingsColorPaletteDefinition {
     TranslatableText buttonLabel;
 };
 
+struct SettingsNumericPresetsDefinition {
+    storage::drawing_presets::Group binding;
+    TranslatableText buttonLabel;
+};
+
 enum class SettingsRadioBinding {
     TrayIcon,
     TrayDarkIcon,
@@ -424,6 +434,7 @@ enum class SettingsActionBinding {
     ExportLogs,
     ExportConfiguration,
     ImportConfiguration,
+    OpenDefaultApps,
 };
 
 enum class SettingsActionAccent {
@@ -458,6 +469,8 @@ struct SettingsActionDefinition {
     std::optional<SettingsActionFileOpenDefinition> fileOpen;
     std::optional<TranslatableText> successMessage;
     std::optional<SettingsActionExportOptionsDefinition> exportOptions;
+    // Actions require explicit approval for automation. Others require a click in Settings.
+    bool automationEnabled = false;
 };
 
 enum class SettingsCustomRenderer {
@@ -527,13 +540,15 @@ struct TrayCommandManifest {
                                               int screenshotDelaySeconds = 3) const;
 };
 
-using SettingsItemPayload = std::variant<
-    SettingsSelectDefinition, SettingsSwitchDefinition, SettingsIntegerDefinition,
-    SettingsMultiSelectDefinition, SettingsSliderDefinition, SettingsColorDefinition,
-    SettingsColorPaletteDefinition, SettingsRadioDefinition, SettingsFilePathDefinition,
-    SettingsDirectoryPathDefinition, SettingsTextDefinition, SettingsShortcutActionDefinition,
-    SettingsLocalShortcutDefinition, SettingsActionDefinition, SettingsCustomDefinition,
-    SettingsGlobalMouseActionDefinition, SettingsMouseOperationDefinition>;
+using SettingsItemPayload =
+    std::variant<SettingsSelectDefinition, SettingsSwitchDefinition, SettingsIntegerDefinition,
+                 SettingsMultiSelectDefinition, SettingsSliderDefinition, SettingsColorDefinition,
+                 SettingsColorPaletteDefinition, SettingsNumericPresetsDefinition,
+                 SettingsRadioDefinition, SettingsFilePathDefinition,
+                 SettingsDirectoryPathDefinition, SettingsTextDefinition,
+                 SettingsShortcutActionDefinition, SettingsLocalShortcutDefinition,
+                 SettingsActionDefinition, SettingsCustomDefinition,
+                 SettingsGlobalMouseActionDefinition, SettingsMouseOperationDefinition>;
 
 struct SettingsItemDefinition {
     // Item IDs are globally stable within a registry. They are used as the

@@ -2399,7 +2399,7 @@ void pdfPayloadReusePreservesDestinationMetadata() {
     int completed = 0;
     QByteArray portrait;
     QByteArray landscape;
-    auto save = [&](const QString& name, ScreenshotPdfPageSize page, QByteArray& bytes) {
+    auto save = [&](const QString& name, snow_shot::pdf::PageSettings page, QByteArray& bytes) {
         require(artifact.requestSaveToPath(
                     &receiver, directory.filePath(name), ScreenshotImageFileFormat::Pdf, {},
                     [&bytes, &completed](ScreenshotExportTaskResult result) {
@@ -2412,8 +2412,11 @@ void pdfPayloadReusePreservesDestinationMetadata() {
                     ScreenshotPdfOptions{page}),
                 "PDF reuse request rejected");
     };
-    save(QStringLiteral("portrait"), ScreenshotPdfPageSize::PortraitA4, portrait);
-    save(QStringLiteral("landscape"), ScreenshotPdfPageSize::LandscapeA4, landscape);
+    save(QStringLiteral("portrait"), snow_shot::pdf::PageSettings{}, portrait);
+    save(QStringLiteral("landscape"),
+         snow_shot::pdf::PageSettings{snow_shot::pdf::PaperSize::A4,
+                                      snow_shot::pdf::Orientation::Landscape},
+         landscape);
     processUntil([&] { return completed == 2; });
     require(encodings == 1 && portrait != landscape &&
                 portrait.contains("0070006f007200740072006100690074") &&
@@ -3508,6 +3511,39 @@ void cancelledEncodersRetainEveryConsumerLease() {
     }
 }
 
+void cancelledSharedRenderCanRetry() {
+    QObject receiver;
+    auto attempts = std::make_shared<std::atomic_int>(0);
+    auto entered = std::make_shared<QSemaphore>();
+    auto resume = std::make_shared<QSemaphore>();
+    auto input = std::make_shared<QImage>(testImage());
+    const std::weak_ptr<QImage> held = input;
+    auto source = ScreenshotExportSource::fromSharedProducer(
+        [attempts, entered, resume, input](const ScreenshotExportCancellation&) {
+            if (++*attempts == 1) {
+                entered->release();
+                if (!resume->tryAcquire(1, 5000))
+                    return QImage{};
+            }
+            return *input;
+        },
+        input->sizeInBytes());
+    input.reset();
+    ScreenshotExportArtifact cancelled(source);
+    require(cancelled.requestImage(&receiver, [](auto) {}), "start shared rendering");
+    processUntil([&] { return entered->available() > 0; });
+    cancelled.cancel();
+    resume->release();
+    QImage first, second;
+    ScreenshotExportArtifact retry(source), other(source);
+    require(retry.requestImage(&receiver, [&](auto result) { first = result.image; }) &&
+                other.requestImage(&receiver, [&](auto result) { second = result.image; }),
+            "two independent subscribers retry a cancelled shared render");
+    processUntil([&] { return !first.isNull() && !second.isNull() && held.expired(); });
+    require(*attempts == 2 && first.cacheKey() == second.cacheKey(),
+            "only the completed render is shared and its captured inputs are released");
+}
+
 void cancelledEncodersDestroyArtifactOnGuiThread() {
     enum class Output { Clipboard, Png, Bmp, Jpeg };
     QTemporaryDir directory;
@@ -4324,7 +4360,8 @@ void quickSaveUsesOnlyConfiguredOutput() {
                 settings.setLastManualSaveFormat(QStringLiteral("jpeg")) &&
                 settings.setCompressionLevel(QStringLiteral("high")) && settings.setImageQuality(0),
             "quick save settings setup failed");
-    require(settings.setPdfPageSize(QStringLiteral("a4_landscape")),
+    require(settings.setPdfPageSize(QStringLiteral("a4")) &&
+                settings.setPdfOrientation(QStringLiteral("landscape")),
             "PDF page setting must persist");
     QObject receiver;
     const QImage image = testImage();
@@ -4700,6 +4737,7 @@ int main(int argc, char** argv) {
             return EXIT_SUCCESS;
         }
         if (application.arguments().contains(QStringLiteral("--subscriber-lifecycle-only"))) {
+            cancelledSharedRenderCanRetry();
             cancelledEncodersDestroyArtifactOnGuiThread();
             cancelledEncodersRetainEveryConsumerLease();
             subscriberCallbacksMayRetireArtifact();

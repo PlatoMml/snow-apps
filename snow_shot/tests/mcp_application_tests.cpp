@@ -468,6 +468,20 @@ void runMcpApplicationTests() {
             "every catalog field has discoverable runtime state");
     require(!QJsonDocument(snapshot.result).toJson().contains("api_key"),
             "settings discovery never exposes credential keys");
+#ifdef Q_OS_WIN
+    const auto localAction = QStringLiteral("system.default-app");
+    bool localDisabled = false;
+    for (const auto& entry : snapshot.result.value(QStringLiteral("fields")).toArray()) {
+        const auto field = entry.toObject();
+        if (field.value(QStringLiteral("id")) == localAction)
+            localDisabled = !field.value(QStringLiteral("enabled")).toBool(true);
+    }
+    require(localDisabled &&
+                call(QStringLiteral("settings_action"), {{QStringLiteral("field_id"), localAction}},
+                     configuration.revision())
+                        .errorCode == QStringLiteral("invalid_parameters"),
+            "local-only settings actions are disabled in discovery and rejected by automation");
+#endif
     QJsonObject appSummary;
     for (const auto& field : snapshot.result.value(QStringLiteral("fields")).toArray()) {
         if (field.toObject().value(QStringLiteral("id")) == apps->id)
@@ -541,6 +555,50 @@ void runMcpApplicationTests() {
         if (!settingsValue(field, settingsJson(state.acceptedValue), &decoded)) {
             std::cerr << "setting round trip failed: " << field.id.toStdString() << '\n';
             std::exit(1);
+        }
+    }
+    for (const auto& spec : storage::drawing_presets::definitions) {
+        const auto* field = registry.fieldForNumericPresets(spec.group);
+        require(field != nullptr, "drawing presets have registered settings");
+        const auto publicField = [&](const ScreenshotMcpResponse& response) {
+            for (const auto& value : response.result.value(QStringLiteral("fields")).toArray()) {
+                const auto object = value.toObject();
+                if (object.value(QStringLiteral("id")) == field->id)
+                    return object;
+            }
+            return QJsonObject{};
+        };
+        const auto info = publicField(snapshot);
+        const auto range = info.value(QStringLiteral("item_range")).toObject();
+        require(info.value(QStringLiteral("item_count")).toInt() == std::ssize(spec.defaults) &&
+                    range.value(QStringLiteral("minimum")) == spec.minimum &&
+                    range.value(QStringLiteral("maximum")) == spec.maximum &&
+                    range.value(QStringLiteral("step")) == 1,
+                "preset discovery exposes the exact slot count and element range");
+        const auto update = [&](const QJsonArray& values) {
+            return call(QStringLiteral("settings_update"),
+                        {{QStringLiteral("values"), QJsonObject{{field->id, values}}}},
+                        configuration.revision());
+        };
+        auto values = field->defaultValue.toArray();
+        values[0] = spec.maximum;
+        values[1] = spec.minimum;
+        values[2] = spec.maximum;
+        require(
+            update(values).ok && configuration.value(field->configurationKey) == values &&
+                publicField(call(QStringLiteral("settings_get"))).value(QStringLiteral("value")) ==
+                    values,
+            "MCP writes and reads repeated presets in slot order");
+        const auto revision = configuration.revision();
+        auto invalid = values;
+        invalid[0] = spec.maximum + 1;
+        auto shortRow = values;
+        shortRow.removeLast();
+        for (const auto& row : {invalid, shortRow}) {
+            require(update(row).errorCode == QStringLiteral("invalid_parameters") &&
+                        configuration.revision() == revision &&
+                        configuration.value(field->configurationKey) == values,
+                    "MCP rejects an invalid preset row before making any changes");
         }
     }
     const QVector<QColor> paletteColors{QColor(0, 17, 34, 0), QColor(51, 68, 85, 128),

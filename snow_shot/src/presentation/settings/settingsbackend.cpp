@@ -51,6 +51,10 @@
 #include <QTimer>
 #include <QtConcurrentRun>
 #include <QUrl>
+#ifdef Q_OS_WIN
+#include "snow_shot/platform/windows/screenclipregistration.h"
+#include <QDesktopServices>
+#endif
 #include <QUuid>
 
 #include <algorithm>
@@ -526,6 +530,8 @@ QString BuiltInSettingsBackend::selectOptionsError(SettingsSelectBinding binding
 }
 
 bool BuiltInSettingsBackend::selectEnabled(SettingsSelectBinding binding) const {
+    if (binding == SettingsSelectBinding::ScreenshotPdfOrientation)
+        return storage::ScreenshotSettings().pdfPageSize() != u"image_size";
     if (binding == SettingsSelectBinding::HistoryCompressionLevel)
         return storage::ApplicationStorage::instance().captureHistoryPolicy().mode !=
                storage::CaptureHistoryMode::ResultsOnly;
@@ -728,6 +734,8 @@ QVariant BuiltInSettingsBackend::selectValue(SettingsSelectBinding binding) cons
         return storage::RecordingSettings().exportEncodingPreset();
     case SettingsSelectBinding::ScreenshotPdfPageSize:
         return storage::ScreenshotSettings().pdfPageSize();
+    case SettingsSelectBinding::ScreenshotPdfOrientation:
+        return storage::ScreenshotSettings().pdfOrientation();
     case SettingsSelectBinding::ScreenshotImageFormat:
         return storage::ScreenshotSettings().imageFormat();
     case SettingsSelectBinding::ScreenshotCompressionLevel:
@@ -1019,6 +1027,8 @@ bool BuiltInSettingsBackend::applySelectValue(SettingsSelectBinding binding,
         return storage::RecordingSettings().setExportEncodingPreset(value.toString());
     case SettingsSelectBinding::ScreenshotPdfPageSize:
         return storage::ScreenshotSettings().setPdfPageSize(value.toString());
+    case SettingsSelectBinding::ScreenshotPdfOrientation:
+        return storage::ScreenshotSettings().setPdfOrientation(value.toString());
     case SettingsSelectBinding::ScreenshotImageFormat:
         return storage::ScreenshotSettings().setImageFormat(value.toString());
     case SettingsSelectBinding::ScreenshotCompressionLevel:
@@ -2039,6 +2049,15 @@ bool BuiltInSettingsBackend::applyColorValue(SettingsColorBinding binding, const
     return false;
 }
 
+QVector<int> BuiltInSettingsBackend::numericPresets(storage::drawing_presets::Group group) const {
+    return storage::drawing_presets::values(group);
+}
+
+bool BuiltInSettingsBackend::applyNumericPresets(storage::drawing_presets::Group group,
+                                                 const QVector<int>& values) {
+    return storage::drawing_presets::setValues(group, values);
+}
+
 QVariant BuiltInSettingsBackend::radioValue(SettingsRadioBinding binding) const {
     switch (binding) {
     case SettingsRadioBinding::TrayIcon:
@@ -2440,6 +2459,12 @@ bool BuiltInSettingsBackend::applyGlobalMouseCombination(
 SettingsActionState BuiltInSettingsBackend::actionState(SettingsActionBinding binding) const {
     const storage::StorageStatus status = storage::ApplicationStorage::instance().status();
     switch (binding) {
+    case SettingsActionBinding::OpenDefaultApps:
+#ifdef Q_OS_WIN
+        return {true, false};
+#else
+        return {false, false};
+#endif
     case SettingsActionBinding::RestartAsAdministrator: {
         const auto state = platform::windows::administratorPresentation(
             platform::windows::administratorState(), storage::SystemSettings().autoStartAtBoot(),
@@ -2478,6 +2503,25 @@ SettingsActionState BuiltInSettingsBackend::actionState(SettingsActionBinding bi
 bool BuiltInSettingsBackend::triggerAction(SettingsActionBinding binding, const QString& filePath,
                                            bool includeToolbarStyles) {
     switch (binding) {
+    case SettingsActionBinding::OpenDefaultApps: {
+#ifdef Q_OS_WIN
+        const auto result = platform::windows::prepareScreenClipSettings();
+        if (!result.registration.ok()) {
+            emit operationMessage(
+                QCoreApplication::translate("SettingsCatalog",
+                                            "Could not register Snow Shot in Windows Default apps"),
+                false);
+        }
+        if (QDesktopServices::openUrl(result.page) ||
+            QDesktopServices::openUrl(QUrl(QStringLiteral("ms-settings:defaultapps"))))
+            return result.registration.ok();
+        emit operationMessage(
+            QCoreApplication::translate("SettingsCatalog",
+                                        "Could not open Windows Default apps settings"),
+            false);
+#endif
+        return false;
+    }
     case SettingsActionBinding::RestartAsAdministrator: {
         emit synchronized();
         const auto result = platform::windows::restartAsAdministrator(

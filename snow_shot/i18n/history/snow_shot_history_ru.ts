@@ -574,28 +574,12 @@
             <translation>Введите неотрицательный интервал между изображениями</translation>
         </message>
         <message>
-            <source>Enter a nonnegative page margin</source>
-            <translation>Введите неотрицательное поле страницы</translation>
-        </message>
-        <message>
-            <source>Enter a positive paper dimension</source>
-            <translation>Введите положительный размер бумаги</translation>
-        </message>
-        <message>
             <source>Enter an image quality from 0% to 100%</source>
             <translation>Введите качество изображения от 0% до 100%</translation>
         </message>
         <message>
             <source>Image stitching requires too much temporary memory. Try fewer images or smaller image sizes</source>
             <translation>Для склейки требуется слишком много временной памяти. Уменьшите количество изображений или их размер</translation>
-        </message>
-        <message>
-            <source>Select a paper orientation</source>
-            <translation>Выберите ориентацию бумаги</translation>
-        </message>
-        <message>
-            <source>Select a paper size</source>
-            <translation>Выберите размер бумаги</translation>
         </message>
         <message>
             <source>Select a stitching method</source>
@@ -624,14 +608,6 @@
         <message>
             <source>The image stitching layout settings are invalid</source>
             <translation>Некорректные параметры макета склейки</translation>
-        </message>
-        <message>
-            <source>The margins must leave a usable content area</source>
-            <translation>Поля должны оставлять достаточно места для содержимого</translation>
-        </message>
-        <message>
-            <source>The paper dimension exceeds the PDF size limit</source>
-            <translation>Размер бумаги превышает ограничение PDF</translation>
         </message>
         <message>
             <source>The stitched image could not be prepared for export</source>
@@ -1074,40 +1050,8 @@
     <context>
         <name>ImageStitchingPdfSettingsWidget</name>
         <message>
-            <source>A3</source>
-            <translation>A3</translation>
-        </message>
-        <message>
-            <source>A4</source>
-            <translation>A4</translation>
-        </message>
-        <message>
-            <source>A5</source>
-            <translation>A5</translation>
-        </message>
-        <message>
-            <source>B5</source>
-            <translation>B5</translation>
-        </message>
-        <message>
             <source>Combined export</source>
             <translation>Экспорт одним файлом</translation>
-        </message>
-        <message>
-            <source>Custom</source>
-            <translation>Другой</translation>
-        </message>
-        <message>
-            <source>Custom paper</source>
-            <translation>Нестандартный размер</translation>
-        </message>
-        <message>
-            <source>Custom paper height</source>
-            <translation>Нестандартная высота бумаги</translation>
-        </message>
-        <message>
-            <source>Custom paper width</source>
-            <translation>Нестандартная ширина бумаги</translation>
         </message>
         <message>
             <source>Eight images</source>
@@ -1126,60 +1070,24 @@
             <translation>Четыре изображения</translation>
         </message>
         <message>
-            <source>Height</source>
-            <translation>Высота</translation>
-        </message>
-        <message>
             <source>ID card</source>
             <translation>ID-карта</translation>
-        </message>
-        <message>
-            <source>Image size</source>
-            <translation>Размер изображения</translation>
         </message>
         <message>
             <source>Image spacing</source>
             <translation>Интервал между изображениями</translation>
         </message>
         <message>
-            <source>Landscape</source>
-            <translation>Альбомная</translation>
-        </message>
-        <message>
-            <source>Legal</source>
-            <translation>Legal</translation>
-        </message>
-        <message>
-            <source>Letter</source>
-            <translation>Letter</translation>
-        </message>
-        <message>
             <source>Nine images</source>
             <translation>Девять изображений</translation>
-        </message>
-        <message>
-            <source>Page margin</source>
-            <translation>Поле страницы</translation>
         </message>
         <message>
             <source>Page-based stitching</source>
             <translation>Постраничная склейка</translation>
         </message>
         <message>
-            <source>Paper orientation</source>
-            <translation>Ориентация бумаги</translation>
-        </message>
-        <message>
-            <source>Paper size</source>
-            <translation>Размер бумаги</translation>
-        </message>
-        <message>
             <source>Per-page export</source>
             <translation>Постраничный экспорт</translation>
-        </message>
-        <message>
-            <source>Portrait</source>
-            <translation>Книжная</translation>
         </message>
         <message>
             <source>Seven images</source>
@@ -1208,10 +1116,6 @@
         <message>
             <source>Two images</source>
             <translation>Два изображения</translation>
-        </message>
-        <message>
-            <source>Width</source>
-            <translation>Ширина</translation>
         </message>
         <message>
             <source>mm</source>
@@ -2653,10 +2557,6 @@ Files:
             <translation>Разрешите Snow Shot доступ к Finder в разделе «Системные настройки &gt; Конфиденциальность и безопасность &gt; Автоматизация», затем повторите попытку</translation>
         </message>
         <message>
-            <source>Choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
-            <translation>Выберите полосу, которая не пересекает повёрнутую мозаику или мозаику, нанесённую кистью</translation>
-        </message>
-        <message>
             <source>Configure cloud upload before uploading an image</source>
             <translation>Настройте загрузку в облако перед загрузкой изображения</translation>
         </message>
@@ -2733,16 +2633,28 @@ Files:
             <translation>Печать недоступна</translation>
         </message>
         <message>
+            <source>Rasterize</source>
+            <translation>Растрировать</translation>
+        </message>
+        <message>
+            <source>Rasterize first or choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
+            <translation>Сначала растрируйте изображение или выберите полосу, которая не пересекает мозаику, нанесённую кистью, или повёрнутую мозаику</translation>
+        </message>
+        <message>
             <source>Reset transform</source>
             <translation>Сбросить преобразование</translation>
         </message>
         <message>
-            <source>Rotate clockwise by 90°</source>
-            <translation>Повернуть на 90° по часовой стрелке</translation>
+            <source>Rotate clockwise to the next multiple of 90°</source>
+            <translation>Повернуть по часовой стрелке до следующего угла, кратного 90°</translation>
         </message>
         <message>
-            <source>Rotate counterclockwise by 90°</source>
-            <translation>Повернуть на 90° против часовой стрелки</translation>
+            <source>Rotate counterclockwise to the next multiple of 90°</source>
+            <translation>Повернуть против часовой стрелки до следующего угла, кратного 90°</translation>
+        </message>
+        <message>
+            <source>Rotation angle</source>
+            <translation>Угол поворота</translation>
         </message>
         <message>
             <source>Save as file</source>

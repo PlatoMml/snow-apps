@@ -178,6 +178,8 @@ struct McpApplicationService::Impl {
             if (!section.isEmpty() && field.sectionId != section && field.pageId != section)
                 continue;
             const auto state = session.state(field.id);
+            const auto* action =
+                std::get_if<settings::SettingsActionDefinition>(&field.definition->payload);
             // Settings discovery can report the local selection without exposing install paths.
             const auto* custom =
                 std::get_if<settings::SettingsCustomDefinition>(&field.definition->payload);
@@ -191,7 +193,8 @@ struct McpApplicationService::Impl {
                              {QStringLiteral("section_id"), field.sectionId},
                              {QStringLiteral("kind"), static_cast<int>(field.kind)},
                              {QStringLiteral("value"), publicValue},
-                             {QStringLiteral("enabled"), state.enabled},
+                             {QStringLiteral("enabled"),
+                              state.enabled && (!action || action->automationEnabled)},
                              {QStringLiteral("pending"), state.busy},
                              {QStringLiteral("failed"),
                               state.phase == settings::SettingsWritePhase::Failed ||
@@ -207,6 +210,15 @@ struct McpApplicationService::Impl {
                 if (!schema->allowedStringValues.isEmpty())
                     item.insert(QStringLiteral("allowed_values"),
                                 QJsonArray::fromStringList(schema->allowedStringValues));
+            }
+            if (const auto* presets = std::get_if<settings::SettingsNumericPresetsDefinition>(
+                    &field.definition->payload)) {
+                const auto& spec = storage::drawing_presets::definition(presets->binding);
+                item.insert(QStringLiteral("item_count"), static_cast<int>(spec.defaults.size()));
+                item.insert(QStringLiteral("item_range"),
+                            QJsonObject{{QStringLiteral("minimum"), spec.minimum},
+                                        {QStringLiteral("maximum"), spec.maximum},
+                                        {QStringLiteral("step"), 1}});
             }
             if (std::holds_alternative<settings::SettingsSelectDefinition>(
                     field.definition->payload)) {
@@ -1260,7 +1272,7 @@ void McpApplicationService::Impl::handle(const ScreenshotMcpRequest& request,
                 field && field->definition
                     ? std::get_if<settings::SettingsActionDefinition>(&field->definition->payload)
                     : nullptr;
-            if (action) {
+            if (action && action->automationEnabled) {
                 binding = action->binding;
             } else if (fieldId == u"storage.clear-thumbnails") {
                 // Preserve cleanup callers after retiring the visible settings row.

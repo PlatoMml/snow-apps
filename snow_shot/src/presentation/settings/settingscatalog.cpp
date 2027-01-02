@@ -1,6 +1,7 @@
 #include "snow_shot/microphonenoisereduction.h"
 #include "snow_shot/app/distribution.h"
 #include "snow_shot/presentation/settings/settingscatalog.h"
+#include "snow_shot/presentation/pdfpaperlabels.h"
 #include "snow_shot/ocrtextoptions.h"
 #include "snow_shot/translation/translationlanguagecatalog.h"
 
@@ -16,7 +17,6 @@
 #include "snow_shot/storage/drawingcursor.h"
 #include "snow_shot/storage/radialmenusettings.h"
 
-#include <QCoreApplication>
 #include <QJsonArray>
 #include <QRegularExpression>
 #include <QSet>
@@ -714,6 +714,45 @@ SettingsItemDefinition highlightColorPresetsItem() {
         SettingsColorPaletteDefinition{
             SettingsColorPaletteBinding::HighlightColors, 5,
             settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Highlight color preset %1"))}};
+}
+
+SettingsItemDefinition numericPresetsItem(const QString& id,
+                                          storage::drawing_presets::Group binding,
+                                          const char* title, const char* description,
+                                          const char* buttonLabel) {
+    return {id,
+            settingsText(title),
+            settingsText(description),
+            {},
+            storage::drawing_presets::definition(binding).key.toString(),
+            SettingsNumericPresetsDefinition{binding, settingsText(buttonLabel)}};
+}
+
+SettingsItemDefinition strokeWidthPresetsItem() {
+    return numericPresetsItem(
+        QStringLiteral("drawing.stroke-width-presets"),
+        storage::drawing_presets::Group::StrokeWidth,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Stroke width presets"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Set the three stroke widths for annotations"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Stroke width preset %1"));
+}
+
+SettingsItemDefinition sizePresetsItem() {
+    return numericPresetsItem(
+        QStringLiteral("drawing.size-presets"), storage::drawing_presets::Group::Size,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Size presets"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Set sizes for text, serial numbers, symbols and brushes"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Size %1"));
+}
+
+SettingsItemDefinition watermarkFontSizePresetsItem() {
+    return numericPresetsItem(
+        QStringLiteral("drawing.watermark-font-size-presets"),
+        storage::drawing_presets::Group::WatermarkFontSize,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Watermark font size presets"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Set font sizes for the watermark tool"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Watermark font size %1"));
 }
 
 SettingsItemDefinition shortcutHintOpacityItem() {
@@ -1514,14 +1553,15 @@ SettingsItemDefinition globalMouseItem(const QString& id, const char* title,
             SettingsGlobalMouseActionDefinition{action}};
 }
 
-SettingsItemDefinition fixedSelectItem(const QString& id, const char* title,
-                                       const char* description, const QString& key,
-                                       SettingsSelectBinding binding,
-                                       QVector<SettingsOptionDefinition> options,
-                                       QVector<TranslatableText> aliases = {}) {
+SettingsItemDefinition fixedSelectItem(
+    const QString& id, const char* title, const char* description, const QString& key,
+    SettingsSelectBinding binding, QVector<SettingsOptionDefinition> options,
+    QVector<TranslatableText> aliases = {},
+    SettingsSelectDefinition::Control control = SettingsSelectDefinition::Control::Dropdown) {
     SettingsSelectDefinition payload;
     payload.binding = binding;
     payload.options = std::move(options);
+    payload.control = control;
     return {id,  settingsText(title), settingsText(description), std::move(aliases),
             key, std::move(payload)};
 }
@@ -1721,6 +1761,11 @@ SettingsItemDefinition screenshotCopyFileItem() {
 }
 
 QVector<SettingsItemDefinition> screenshotOutputItems() {
+    QVector<SettingsOptionDefinition> paperSizes;
+    for (const auto& paper : pdf::papers) {
+        if (paper.size != pdf::PaperSize::Custom)
+            paperSizes.append({paper.key.toString(), pdfPaperLabel(paper.size)});
+    }
     return {
         screenshotCopyFileItem(),
         screenshotSaveAsFileDialogItem(),
@@ -1744,18 +1789,21 @@ QVector<SettingsItemDefinition> screenshotOutputItems() {
         screenshotCompressionLevelItem(),
         screenshotImageQualityItem(),
         fixedSelectItem(QStringLiteral("screenshot-output.pdf-page-size"),
-                        QT_TRANSLATE_NOOP("SettingsCatalog", "PDF page size"),
-                        QT_TRANSLATE_NOOP(
-                            "SettingsCatalog",
-                            "Choose the page size for manually and automatically saved PDF files"),
+                        QT_TRANSLATE_NOOP("SettingsCatalog", "Default PDF page size"),
+                        QT_TRANSLATE_NOOP("SettingsCatalog",
+                                          "Choose a standard paper size or match the image size"),
                         QStringLiteral("screenshot/pdf_page_size"),
-                        SettingsSelectBinding::ScreenshotPdfPageSize,
-                        {{QStringLiteral("image_size"),
-                          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Image size"))},
-                         {QStringLiteral("a4_portrait"),
-                          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Portrait A4"))},
-                         {QStringLiteral("a4_landscape"),
-                          settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Landscape A4"))}}),
+                        SettingsSelectBinding::ScreenshotPdfPageSize, std::move(paperSizes)),
+        fixedSelectItem(QStringLiteral("screenshot-output.pdf-orientation"),
+                        QT_TRANSLATE_NOOP("SettingsCatalog", "PDF paper orientation"),
+                        QT_TRANSLATE_NOOP("SettingsCatalog", "Applies to standard paper sizes"),
+                        QStringLiteral("screenshot/pdf_orientation"),
+                        SettingsSelectBinding::ScreenshotPdfOrientation,
+                        {{QStringLiteral("portrait"),
+                          {"PdfPageEditor", QT_TRANSLATE_NOOP("PdfPageEditor", "Portrait")}},
+                         {QStringLiteral("landscape"),
+                          {"PdfPageEditor", QT_TRANSLATE_NOOP("PdfPageEditor", "Landscape")}}},
+                        {}, SettingsSelectDefinition::Control::Segmented),
         textFormatItem(
             QStringLiteral("screenshot-output.manual-filename-format"),
             QT_TRANSLATE_NOOP("SettingsCatalog", "Manual save image filename format"),
@@ -2854,6 +2902,7 @@ SettingsItemDefinition launchAsAdministratorItem() {
 }
 SettingsItemDefinition restartAsAdministratorItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::RestartAsAdministrator;
     payload.iconFactory = [] { return outlined_icons::Reload(); };
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Restart"));
@@ -2890,6 +2939,22 @@ SettingsItemDefinition autoStartItem() {
 }
 
 #ifdef Q_OS_WIN
+SettingsItemDefinition defaultAppItem() {
+    SettingsActionDefinition payload;
+    payload.binding = SettingsActionBinding::OpenDefaultApps;
+    payload.iconFactory = [] { return outlined_icons::Export(); };
+    payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Open settings"));
+    return {QStringLiteral("system.default-app"),
+            settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Default app")),
+            settingsText(QT_TRANSLATE_NOOP(
+                "SettingsCatalog",
+                "Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to quickly launch "
+                "it with system screenshot shortcuts")),
+            {},
+            {},
+            std::move(payload)};
+}
+
 SettingsItemDefinition contextMenuOptionsItem() {
     SettingsMultiSelectDefinition payload;
     payload.binding = SettingsMultiSelectBinding::ContextMenuOptions;
@@ -3577,6 +3642,7 @@ SettingsItemDefinition historyIntegerItem(const QString& id, TranslatableText ti
 
 SettingsItemDefinition clearHistoryItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Clear"));
     payload.accent = SettingsActionAccent::Danger;
     payload.iconFactory = []() { return outlined_icons::Rest(); };
@@ -3602,6 +3668,7 @@ SettingsItemDefinition clearHistoryItem() {
 
 SettingsItemDefinition clearPinnedHistoryItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::ClearPinnedHistory;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Clear"));
     payload.accent = SettingsActionAccent::Danger;
@@ -3660,6 +3727,7 @@ SettingsItemDefinition storageStatusItem() {
 
 SettingsItemDefinition exportLogsItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::ExportLogs;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Copy"));
     payload.iconFactory = []() { return outlined_icons::Copy(); };
@@ -3680,6 +3748,7 @@ SettingsItemDefinition exportLogsItem() {
 
 SettingsItemDefinition clearRecordingTempItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::ClearRecordingTemp;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Delete"));
     payload.iconFactory = []() { return outlined_icons::IconDelete(); };
@@ -3705,6 +3774,7 @@ SettingsItemDefinition clearRecordingTempItem() {
 
 SettingsItemDefinition exportConfigurationItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::ExportConfiguration;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Export"));
     payload.iconFactory = []() { return custom_outlined_icons::ExportConfiguration(); };
@@ -3730,6 +3800,7 @@ SettingsItemDefinition exportConfigurationItem() {
 
 SettingsItemDefinition importConfigurationItem() {
     SettingsActionDefinition payload;
+    payload.automationEnabled = true;
     payload.binding = SettingsActionBinding::ImportConfiguration;
     payload.buttonText = settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Import"));
     payload.iconFactory = []() { return custom_outlined_icons::ImportConfiguration(); };
@@ -4633,6 +4704,7 @@ constexpr CatalogItemFactory catalogPageGeneralSectionSystemGeneralItems[] = {
     {restartAsAdministratorItem},
 #endif
 #if defined(Q_OS_WIN)
+    {defaultAppItem},
     {contextMenuOptionsItem},
     {contextMenuMergeItem},
     {contextMenuModeItem},
@@ -4797,6 +4869,9 @@ constexpr CatalogItemFactory catalogPageScreenshotsSectionDrawingSettingsItems[]
     {strokeColorPresetsItem},
     {fillColorPresetsItem},
     {highlightColorPresetsItem},
+    {strokeWidthPresetsItem},
+    {sizePresetsItem},
+    {watermarkFontSizePresetsItem},
 };
 
 constexpr CatalogItemFactory catalogPageScreenshotsSectionDrawingItems[] = {
@@ -6200,14 +6275,6 @@ void validateIndexKeyComponent(QStringList* errors, const QString& value, const 
 
 } // namespace
 
-bool TranslatableText::isValid() const {
-    return context != nullptr && source != nullptr && *context != '\0' && *source != '\0';
-}
-
-QString TranslatableText::translated() const {
-    return isValid() ? QCoreApplication::translate(context, source) : QString();
-}
-
 bool SettingsLocation::isEmpty() const {
     return pageId.trimmed().isEmpty();
 }
@@ -6971,6 +7038,9 @@ QStringList SettingsCatalog::validationErrors() const {
                     case SettingsSelectBinding::ScreenshotPdfPageSize:
                         expectedKey = QStringLiteral("screenshot/pdf_page_size");
                         break;
+                    case SettingsSelectBinding::ScreenshotPdfOrientation:
+                        expectedKey = QStringLiteral("screenshot/pdf_orientation");
+                        break;
                     case SettingsSelectBinding::ScreenshotImageFormat:
                         expectedKey = QStringLiteral("screenshot/image_format");
                         break;
@@ -7028,7 +7098,9 @@ QStringList SettingsCatalog::validationErrors() const {
                             QStringLiteral("select item is incomplete: %1").arg(itemDefinition.id));
                     }
                     if (itemDefinition.configurationKey != expectedKey ||
-                        select->source != expectedSource) {
+                        select->source != expectedSource ||
+                        (select->control == SettingsSelectDefinition::Control::Segmented &&
+                         select->source != SettingsSelectSource::Fixed)) {
                         errors.push_back(QStringLiteral("select binding is incompatible: %1")
                                              .arg(itemDefinition.id));
                     }
@@ -7609,6 +7681,19 @@ QStringList SettingsCatalog::validationErrors() const {
                          schemaEntry->defaultValue.toArray().size() != palette->colorCount)) {
                         errors.push_back(QStringLiteral("color palette binding is incompatible: %1")
                                              .arg(itemDefinition.id));
+                    }
+                }
+                if (const auto* presets =
+                        std::get_if<SettingsNumericPresetsDefinition>(&itemDefinition.payload)) {
+                    const auto spec = storage::drawing_presets::definition(presets->binding);
+                    if (itemDefinition.configurationKey != spec.key || schemaEntry == nullptr ||
+                        schemaEntry->valueKind != storage::ConfigurationValueKind::Structured ||
+                        !presets->buttonLabel.isValid() ||
+                        schemaEntry->defaultValue !=
+                            storage::drawing_presets::toJson(spec.defaults)) {
+                        errors.push_back(
+                            QStringLiteral("numeric preset binding is incompatible: %1")
+                                .arg(itemDefinition.id));
                     }
                 }
                 if (const auto* radio =

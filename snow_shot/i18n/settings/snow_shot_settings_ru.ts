@@ -1808,6 +1808,14 @@
             <translation>%</translation>
         </message>
         <message>
+            <source>%1 (%2)</source>
+            <translation>%1 (%2)</translation>
+        </message>
+        <message>
+            <source>%1 px</source>
+            <translation>%1 px</translation>
+        </message>
+        <message>
             <source>10</source>
             <translation>10</translation>
         </message>
@@ -2070,6 +2078,10 @@
         <message>
             <source>Applies to pins created from the screenshot window</source>
             <translation>Применяется к закреплённым изображениям, созданным из окна скриншота</translation>
+        </message>
+        <message>
+            <source>Applies to standard paper sizes</source>
+            <translation>Применяется к стандартным форматам бумаги</translation>
         </message>
         <message>
             <source>Applies when Copy current view copies an image</source>
@@ -2420,6 +2432,10 @@
             <translation>Дочерние элементы</translation>
         </message>
         <message>
+            <source>Choose a standard paper size or match the image size</source>
+            <translation>Выберите стандартный формат бумаги или размер изображения</translation>
+        </message>
+        <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
             <translation>Выберите изображение для пользовательского меню Snow Shot в системном трее. Системные меню сохраняют свой вид. Очистите путь, чтобы убрать это оформление</translation>
         </message>
@@ -2530,10 +2546,6 @@
         <message>
             <source>Choose the microphone for MP4 and M4A recordings</source>
             <translation>Выберите микрофон для записи в форматах MP4 и M4A</translation>
-        </message>
-        <message>
-            <source>Choose the page size for manually and automatically saved PDF files</source>
-            <translation>Выберите размер страницы для PDF-файлов, сохраняемых вручную и автоматически</translation>
         </message>
         <message>
             <source>Choose the preferred API for screenshots and current-monitor captures; auto uses WGC on HDR displays and GDI otherwise</source>
@@ -2900,6 +2912,14 @@
             <translation>Основные настройки приложения</translation>
         </message>
         <message>
+            <source>Could not open Windows Default apps settings</source>
+            <translation>Не удалось открыть настройки приложений по умолчанию в Windows</translation>
+        </message>
+        <message>
+            <source>Could not register Snow Shot in Windows Default apps</source>
+            <translation>Не удалось добавить Snow Shot в список приложений по умолчанию в Windows</translation>
+        </message>
+        <message>
             <source>Crash reports</source>
             <translation>Отчёты о сбоях</translation>
         </message>
@@ -3030,6 +3050,14 @@
         <message>
             <source>Default</source>
             <translation>По умолчанию</translation>
+        </message>
+        <message>
+            <source>Default PDF page size</source>
+            <translation>Размер страницы PDF по умолчанию</translation>
+        </message>
+        <message>
+            <source>Default app</source>
+            <translation>Приложение по умолчанию</translation>
         </message>
         <message>
             <source>Default device</source>
@@ -3676,10 +3704,6 @@
             <translation>Режим масштабирования изображения</translation>
         </message>
         <message>
-            <source>Image size</source>
-            <translation>Размер изображения</translation>
-        </message>
-        <message>
             <source>Image splitting</source>
             <translation>Разделение изображения</translation>
         </message>
@@ -3818,10 +3842,6 @@
         <message>
             <source>Korean V5</source>
             <translation>Корейский V5</translation>
-        </message>
-        <message>
-            <source>Landscape A4</source>
-            <translation>A4, альбомная</translation>
         </message>
         <message>
             <source>Language</source>
@@ -4228,6 +4248,10 @@
             <translation>Открыть перевод выделенного текста в отдельном окне</translation>
         </message>
         <message>
+            <source>Open settings</source>
+            <translation>Открыть настройки</translation>
+        </message>
+        <message>
             <source>Open the folder where recorded videos are saved</source>
             <translation>Открыть папку с записанными видео</translation>
         </message>
@@ -4276,8 +4300,8 @@
             <translation>PDF</translation>
         </message>
         <message>
-            <source>PDF page size</source>
-            <translation>Размер страницы PDF</translation>
+            <source>PDF paper orientation</source>
+            <translation>Ориентация бумаги PDF</translation>
         </message>
         <message>
             <source>PNG</source>
@@ -4458,10 +4482,6 @@
         <message>
             <source>Play/pause</source>
             <translation>Воспроизведение/пауза</translation>
-        </message>
-        <message>
-            <source>Portrait A4</source>
-            <translation>A4, книжная</translation>
         </message>
         <message>
             <source>Power QoS</source>
@@ -5172,12 +5192,24 @@
             <translation>Адрес сервера</translation>
         </message>
         <message>
+            <source>Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to quickly launch it with system screenshot shortcuts</source>
+            <translation>Сделайте Snow Shot приложением по умолчанию для снимков экрана (MS-SCREENCLIP), чтобы быстро запускать его с помощью системных сочетаний клавиш для создания снимков экрана</translation>
+        </message>
+        <message>
+            <source>Set font sizes for the watermark tool</source>
+            <translation>Задайте размеры шрифта для водяного знака</translation>
+        </message>
+        <message>
             <source>Set how much Ctrl+mouse wheel changes pinned window opacity</source>
             <translation>Настроить шаг изменения непрозрачности закреплённого окна при Ctrl+колесе мыши</translation>
         </message>
         <message>
             <source>Set quality for image files saved outside the Snow Shot dialog</source>
             <translation>Задать качество для файлов изображений, сохраняемых вне диалога Snow Shot</translation>
+        </message>
+        <message>
+            <source>Set sizes for text, serial numbers, symbols and brushes</source>
+            <translation>Задайте размеры текста, порядковых номеров, символов и кистей</translation>
         </message>
         <message>
             <source>Set the border color of locked pinned screenshots</source>
@@ -5250,6 +5282,10 @@
         <message>
             <source>Set the target bitrate for each MP4 or M4A audio track</source>
             <translation>Задать целевой битрейт каждой звуковой дорожки MP4 или M4A</translation>
+        </message>
+        <message>
+            <source>Set the three stroke widths for annotations</source>
+            <translation>Задайте три значения толщины линии для аннотаций</translation>
         </message>
         <message>
             <source>Set the zoom percentage levels used by the mouse wheel</source>
@@ -5468,6 +5504,14 @@
             <translation>Фоновое выполнение</translation>
         </message>
         <message>
+            <source>Size %1</source>
+            <translation>Размер %1</translation>
+        </message>
+        <message>
+            <source>Size presets</source>
+            <translation>Пресеты размера</translation>
+        </message>
+        <message>
             <source>Skin blur level</source>
             <translation>Уровень размытия оформления</translation>
         </message>
@@ -5670,6 +5714,14 @@
         <message>
             <source>Stroke style preview</source>
             <translation>Предпросмотр стиля линии</translation>
+        </message>
+        <message>
+            <source>Stroke width preset %1</source>
+            <translation>Пресет толщины линии %1</translation>
+        </message>
+        <message>
+            <source>Stroke width presets</source>
+            <translation>Пресеты толщины линии</translation>
         </message>
         <message>
             <source>Subtract screenshot region</source>
@@ -6108,6 +6160,14 @@
             <translation>Водяной знак</translation>
         </message>
         <message>
+            <source>Watermark font size %1</source>
+            <translation>Размер шрифта водяного знака %1</translation>
+        </message>
+        <message>
+            <source>Watermark font size presets</source>
+            <translation>Пресеты размера шрифта водяного знака</translation>
+        </message>
+        <message>
             <source>WebP</source>
             <translation>WebP</translation>
         </message>
@@ -6455,6 +6515,10 @@ Unavailable: %2</source>
         <message>
             <source>This shortcut is temporarily disabled and released for use by other applications. It will be restored when global shortcuts are enabled and the focused window allows them</source>
             <translation>Это сочетание временно отключено и освобождено для других приложений. Оно будет восстановлено, когда глобальные горячие клавиши включены и активное окно это допускает</translation>
+        </message>
+        <message>
+            <source>Use Win+Shift+S or Print Screen to take a screenshot</source>
+            <translation>Снимок экрана с помощью Win+Shift+S или Print Screen</translation>
         </message>
     </context>
     <context>

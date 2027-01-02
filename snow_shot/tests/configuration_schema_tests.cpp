@@ -232,6 +232,10 @@ void publicMetadataMatchesOriginal(const QJsonArray& metadata,
         if (snow_shot::storage::shortcutMigration::retiredPinKey(key) ||
             key == u"screenshot_shortcuts/copy_to_clipboard" || key == u"storage/schema_version")
             return false;
+        // PDF size and orientation are independent choices. See pdfPagePreferences below.
+        if (key == u"screenshot/pdf_page_size" || key == u"screenshot/pdf_orientation" ||
+            key == u"collage/pdf_template_paper_size")
+            return false;
         // The frozen schema predates the switch. Both editions test the migration separately.
         if (key == u"pin_to_screen/text_selection_on_recognition_results")
             return false;
@@ -252,6 +256,8 @@ void publicMetadataMatchesOriginal(const QJsonArray& metadata,
         }
 #endif
         if (includeEntry(key) && key != snow_shot::storage::radialMenuButtonSizeKey() &&
+            key != u"screenshot/stroke_width_presets" && key != u"screenshot/size_presets" &&
+            key != u"screenshot/watermark_font_size_presets" &&
             key != u"drawing/crosshair_cursor_type" &&
             key != u"screenshot/precise_scrolling_crop" &&
             key != u"screenshot_ui/toolbar_tooltip_delay" &&
@@ -349,6 +355,74 @@ void toolbarLayoutsNormalizeOnce() {
         require(actual == ids && actual.removeDuplicates() == 0,
                 "each supported control must appear exactly once in positions or hidden");
     }
+}
+
+void drawingPresetsAreValidatedAndPersisted() {
+    using snow_shot::storage::ConfigurationStore;
+    struct Row {
+        QString key;
+        QJsonArray defaults;
+        QJsonArray edited;
+        int minimum;
+        int maximum;
+    };
+    const Row rows[] = {
+        {QStringLiteral("screenshot/stroke_width_presets"), {2, 4, 8}, {72, 1, 1}, 1, 72},
+        {QStringLiteral("screenshot/size_presets"), {24, 30, 42, 54}, {72, 6, 24, 6}, 6, 72},
+        {QStringLiteral("screenshot/watermark_font_size_presets"),
+         {12, 16, 24, 30},
+         {83, 6, 6, 20},
+         6,
+         83},
+    };
+    QTemporaryDir directory;
+    require(directory.isValid(), "drawing presets require an isolated directory");
+    const auto path = directory.filePath(QStringLiteral("settings.json"));
+    {
+        ConfigurationStore store(path, true, true);
+        for (const auto& row : rows) {
+            require(store.value(row.key) == row.defaults &&
+                        !snow_shot::storage::cloudSettingSupported(row.key),
+                    "numeric presets preserve their local defaults");
+            require(store.setValue(row.key, row.edited), "accept repeated and unordered values");
+            auto invalid = row.edited;
+            for (const auto& value : QJsonArray{row.minimum - 1, row.maximum + 1, 6.5, false,
+                                                QStringLiteral("12"), QJsonValue::Null}) {
+                invalid[1] = value;
+                require(!ConfigurationSchema::normalize(row.key, invalid).valid,
+                        "every preset must be an integer in the correct range");
+            }
+            invalid = row.edited;
+            invalid.removeLast();
+            require(!store.setValue(row.key, invalid) && store.value(row.key) == row.edited,
+                    "reject partial lists without changing saved presets");
+            invalid = row.edited;
+            invalid.append(12);
+            require(!ConfigurationSchema::normalize(row.key, invalid).valid &&
+                        !ConfigurationSchema::normalize(row.key, 12).valid,
+                    "reject extra values and non-array presets");
+        }
+        require(store.flushNow().success, "flush drawing presets");
+    }
+    const ConfigurationStore restored(path, true, false);
+    for (const auto& row : rows)
+        require(restored.value(row.key) == row.edited, "restart preserves every preset position");
+
+    QFile file(path);
+    require(file.open(QIODevice::ReadOnly), "read saved drawing settings");
+    auto document = QJsonDocument::fromJson(file.readAll()).object();
+    file.close();
+    auto screenshot = document.value(QStringLiteral("screenshot")).toObject();
+    screenshot.insert(QStringLiteral("size_presets"), QJsonArray{10, 12, 14});
+    document.insert(QStringLiteral("screenshot"), screenshot);
+    require(file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(document).toJson()) > 0,
+            "simulate a malformed preset row on disk");
+    file.close();
+    const ConfigurationStore repaired(path, true, false);
+    require(repaired.value(rows[0].key) == rows[0].edited &&
+                repaired.value(rows[1].key) == rows[1].defaults &&
+                repaired.value(rows[2].key) == rows[2].edited,
+            "loading a damaged preset row resets only that row");
 }
 
 void toolbarTooltipDelayIsValidatedAndPersisted() {
@@ -536,13 +610,110 @@ void shortcutDefaultsRespectBindingRules() {
             "standalone Shift is a selection default and cannot be a global shortcut");
 }
 
+void pdfPagePreferences() {
+    const auto key = QStringLiteral("screenshot/pdf_page_size");
+    const auto orientation = QStringLiteral("screenshot/pdf_orientation");
+    require(ConfigurationSchema::defaultValue(key) == QStringLiteral("a4") &&
+                ConfigurationSchema::defaultValue(orientation) == QStringLiteral("portrait"),
+            "default PDF settings use portrait A4");
+    for (const auto& value : {QStringLiteral("image_size"), QStringLiteral("a3"),
+                              QStringLiteral("a4"), QStringLiteral("a5"), QStringLiteral("b5"),
+                              QStringLiteral("letter"), QStringLiteral("legal")}) {
+        const auto result = ConfigurationSchema::normalize(key, value);
+        require(result.valid && !result.changed && result.value == value,
+                "standard paper sizes and image size are valid defaults");
+    }
+    for (const auto& value : {QStringLiteral("portrait"), QStringLiteral("landscape")})
+        require(ConfigurationSchema::normalize(orientation, value).valid,
+                "PDF orientation is selectable");
+    require(!ConfigurationSchema::normalize(key, QStringLiteral("custom")).valid &&
+                !ConfigurationSchema::normalize(key, QStringLiteral("a4_landscape")).valid &&
+                !ConfigurationSchema::normalize(
+                     key, QJsonObject{{QStringLiteral("paper"), QStringLiteral("a3")}})
+                     .valid &&
+                !ConfigurationSchema::normalize(orientation, QStringLiteral("auto")).valid &&
+                !ConfigurationSchema::normalize(orientation, QStringLiteral("invalid")).valid,
+            "default PDF settings reject custom paper, compound values and unknown orientations");
+    for (const auto& direction : {QStringLiteral("landscape"), QStringLiteral("portrait")}) {
+        QSet<QString> changed;
+        const auto legacy = QStringLiteral("a4_") + direction;
+        const auto result =
+            ConfigurationSchema::migrateLegacyValues({{key, legacy}}, 14, {}, &changed);
+        require(
+            result.value(key) == QStringLiteral("a4") && result.value(orientation) == direction &&
+                changed == QSet<QString>{key, orientation} &&
+                ConfigurationSchema::migrateLegacyValues(result, 14) == result &&
+                ConfigurationSchema::migrateLegacyValues({{key, legacy}}, 15).value(key) == legacy,
+            "upgrade both parts of the A4 preset once, including explicit archive keys");
+    }
+    require(
+        ConfigurationSchema::migrateLegacyValues(
+            {{key, QStringLiteral("a4_landscape")}, {orientation, QStringLiteral("portrait")}}, 14)
+                .value(orientation) == QStringLiteral("portrait"),
+        "an explicit orientation wins over a legacy preset");
+    const auto paper = QStringLiteral("collage/pdf_paper_size");
+    const auto separate = QStringLiteral("collage/pdf_template_paper_size");
+    const auto width = QStringLiteral("collage/pdf_custom_width_mm");
+    const auto height = QStringLiteral("collage/pdf_custom_height_mm");
+    const auto migrated = ConfigurationSchema::migrateLegacyValues(
+        {{paper, QStringLiteral("custom")},
+         {width, 120.5},
+         {height, 169},
+         {QStringLiteral("collage/pdf_orientation"), QStringLiteral("landscape")}},
+        14);
+    require(migrated.value(separate).toString() == u"custom" && migrated.value(width) == 169 &&
+                migrated.value(height) == 120.5 &&
+                ConfigurationSchema::migrateLegacyValues(migrated, 14) == migrated &&
+                ConfigurationSchema::migrateLegacyValues(migrated, 15) == migrated &&
+                !ConfigurationSchema::normalize(separate, QStringLiteral("image_size")).valid,
+            "legacy collage dimensions rotate exactly once and templates require fixed paper");
+    const auto imageSize = ConfigurationSchema::migrateLegacyValues(
+        {{paper, QStringLiteral("image_size")},
+         {QStringLiteral("collage/pdf_orientation"), QStringLiteral("landscape")}},
+        14);
+    require(imageSize.value(separate).toString() == u"a4" &&
+                ConfigurationSchema::migrateLegacyValues(imageSize, 14) == imageSize,
+            "legacy image-sized pages keep the previous template paper without rotating twice");
+
+    QTemporaryDir directory;
+    require(directory.isValid(), "create temporary PDF settings");
+    const auto path = directory.filePath(QStringLiteral("legacy.json"));
+    {
+        QFile file(path);
+        const QJsonObject document{
+            {QStringLiteral("storage"), QJsonObject{{QStringLiteral("schema_version"), 14}}},
+            {QStringLiteral("screenshot"),
+             QJsonObject{{QStringLiteral("pdf_page_size"), QStringLiteral("a4_landscape")}}},
+            {QStringLiteral("collage"),
+             QJsonObject{{QStringLiteral("pdf_paper_size"), QStringLiteral("custom")},
+                         {QStringLiteral("pdf_orientation"), QStringLiteral("landscape")},
+                         {QStringLiteral("pdf_custom_width_mm"), 120.5},
+                         {QStringLiteral("pdf_custom_height_mm"), 169}}}};
+        require(file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(document).toJson()) > 0,
+                "write previous PDF preferences");
+    }
+    {
+        snow_shot::storage::ConfigurationStore store(path, true, true);
+        require(store.value(width) == 169 && store.value(height) == 120.5 &&
+                    store.value(separate).toString() == u"custom" && store.flushNow().success,
+                "disk migration keeps previous collage paper sizes");
+    }
+    snow_shot::storage::ConfigurationStore reopened(path, true, true);
+    require(reopened.value(key) == QStringLiteral("a4") &&
+                reopened.value(orientation) == QStringLiteral("landscape") &&
+                reopened.value(width) == 169 && reopened.value(height) == 120.5 &&
+                reopened.applySnapshot(migrated, 14) && reopened.value(width) == 169 &&
+                reopened.value(height) == 120.5,
+            "restart and archive application cannot reapply the legacy rotation");
+}
+
 void cloudSyncConfiguration() {
     using namespace snow_shot::storage;
     const auto& keys = cloudSettingKeys();
     const QSet<QString> unique(keys.cbegin(), keys.cend());
     const auto copy = QStringLiteral("screenshot_shortcuts/copy_to_clipboard");
     require(
-        ConfigurationSchema::currentVersion() == 14 &&
+        ConfigurationSchema::currentVersion() == 15 &&
             ConfigurationSchema::defaultValue(copy) ==
                 ConfigurationSchema::normalize(copy, QJsonArray{QStringLiteral("Ctrl+C")}).value,
         "the implicit screenshot Enter must stay out of the shared Copy default");
@@ -621,7 +792,8 @@ void cloudSyncConfiguration() {
             "microphone IDs default to empty and preserve opaque device identifiers");
     const auto exportPresetKey = QStringLiteral("screen_recording/export_encoding_preset");
     require(
-        keys.size() == 370 &&
+        keys.size() == 371 && unique.contains(QStringLiteral("screenshot/pdf_page_size")) &&
+            unique.contains(QStringLiteral("screenshot/pdf_orientation")) &&
             unique.contains(QStringLiteral("screenshot_ui/toolbar_tooltip_delay")) &&
             unique.contains(QStringLiteral("global_shortcuts/screenshot_repeat_last_capture")) &&
             unique.contains(QStringLiteral("screen_recording/audio_quality")) &&
@@ -631,7 +803,7 @@ void cloudSyncConfiguration() {
             unique.contains(QStringLiteral("global_mouse/radial_menu")) &&
             unique.size() == keys.size() &&
             std::count_if(keys.cbegin(), keys.cend(), cloudSettingPlatformSpecific) == 199,
-        "cloud allowlist requires all 370 unique schema keys and 199 platform records");
+        "cloud allowlist requires all 371 unique schema keys and 199 platform records");
     const auto cursorType = QStringLiteral("drawing/crosshair_cursor_type");
     require(
         ConfigurationSchema::defaultValue(cursorType) == QStringLiteral("stroke_preview") &&
@@ -1085,6 +1257,7 @@ int main(int argc, char** argv) {
                 !ConfigurationSchema::normalize(mergeText, QStringLiteral("true")).valid,
             "consecutive text grouping is an opt-in boolean in both editions");
     toolbarLayoutsNormalizeOnce();
+    drawingPresetsAreValidatedAndPersisted();
     toolbarTooltipDelayIsValidatedAndPersisted();
     historyViewModesAreValidatedAndPersisted();
     alwaysOnTopPreferencesSurviveReload();
@@ -1097,6 +1270,7 @@ int main(int argc, char** argv) {
     shortcutDefaultsRespectBindingRules();
     entryReferencesAndCopiesRemainIndependent();
     desktopToolLayouts();
+    pdfPagePreferences();
     cloudSyncConfiguration();
     journalSnapshotsCoalesce();
     boundStylesMigrateOnceAndSurviveRestart();

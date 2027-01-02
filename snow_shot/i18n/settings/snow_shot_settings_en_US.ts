@@ -1808,6 +1808,14 @@
             <translation>%</translation>
         </message>
         <message>
+            <source>%1 (%2)</source>
+            <translation>%1 (%2)</translation>
+        </message>
+        <message>
+            <source>%1 px</source>
+            <translation>%1 px</translation>
+        </message>
+        <message>
             <source>10</source>
             <translation>10</translation>
         </message>
@@ -2070,6 +2078,10 @@
         <message>
             <source>Applies to pins created from the screenshot window</source>
             <translation>Applies to pins created from the screenshot window</translation>
+        </message>
+        <message>
+            <source>Applies to standard paper sizes</source>
+            <translation>Applies to standard paper sizes</translation>
         </message>
         <message>
             <source>Applies when Copy current view copies an image</source>
@@ -2420,6 +2432,10 @@
             <translation>Child elements</translation>
         </message>
         <message>
+            <source>Choose a standard paper size or match the image size</source>
+            <translation>Choose a standard paper size or match the image size</translation>
+        </message>
+        <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
             <translation>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</translation>
         </message>
@@ -2530,10 +2546,6 @@
         <message>
             <source>Choose the microphone for MP4 and M4A recordings</source>
             <translation>Choose the microphone for MP4 and M4A recordings</translation>
-        </message>
-        <message>
-            <source>Choose the page size for manually and automatically saved PDF files</source>
-            <translation>Choose the page size for manually and automatically saved PDF files</translation>
         </message>
         <message>
             <source>Choose the preferred API for screenshots and current-monitor captures; auto uses WGC on HDR displays and GDI otherwise</source>
@@ -2900,6 +2912,14 @@
             <translation>Core application settings</translation>
         </message>
         <message>
+            <source>Could not open Windows Default apps settings</source>
+            <translation>Could not open Windows Default apps settings</translation>
+        </message>
+        <message>
+            <source>Could not register Snow Shot in Windows Default apps</source>
+            <translation>Could not register Snow Shot in Windows Default apps</translation>
+        </message>
+        <message>
             <source>Crash reports</source>
             <translation>Crash reports</translation>
         </message>
@@ -3030,6 +3050,14 @@
         <message>
             <source>Default</source>
             <translation>Default</translation>
+        </message>
+        <message>
+            <source>Default PDF page size</source>
+            <translation>Default PDF page size</translation>
+        </message>
+        <message>
+            <source>Default app</source>
+            <translation>Default app</translation>
         </message>
         <message>
             <source>Default device</source>
@@ -3676,10 +3704,6 @@
             <translation>Image scaling effect</translation>
         </message>
         <message>
-            <source>Image size</source>
-            <translation>Image size</translation>
-        </message>
-        <message>
             <source>Image splitting</source>
             <translation>Image splitting</translation>
         </message>
@@ -3818,10 +3842,6 @@
         <message>
             <source>Korean V5</source>
             <translation>Korean V5</translation>
-        </message>
-        <message>
-            <source>Landscape A4</source>
-            <translation>Landscape A4</translation>
         </message>
         <message>
             <source>Language</source>
@@ -4228,6 +4248,10 @@
             <translation>Open selected text translation in a standalone window</translation>
         </message>
         <message>
+            <source>Open settings</source>
+            <translation>Open settings</translation>
+        </message>
+        <message>
             <source>Open the folder where recorded videos are saved</source>
             <translation>Open the folder where recorded videos are saved</translation>
         </message>
@@ -4276,8 +4300,8 @@
             <translation>PDF</translation>
         </message>
         <message>
-            <source>PDF page size</source>
-            <translation>PDF page size</translation>
+            <source>PDF paper orientation</source>
+            <translation>PDF paper orientation</translation>
         </message>
         <message>
             <source>PNG</source>
@@ -4458,10 +4482,6 @@
         <message>
             <source>Play/pause</source>
             <translation>Play/pause</translation>
-        </message>
-        <message>
-            <source>Portrait A4</source>
-            <translation>Portrait A4</translation>
         </message>
         <message>
             <source>Power QoS</source>
@@ -5172,12 +5192,24 @@
             <translation>Server address</translation>
         </message>
         <message>
+            <source>Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to quickly launch it with system screenshot shortcuts</source>
+            <translation>Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to quickly launch it with system screenshot shortcuts</translation>
+        </message>
+        <message>
+            <source>Set font sizes for the watermark tool</source>
+            <translation>Set font sizes for the watermark tool</translation>
+        </message>
+        <message>
             <source>Set how much Ctrl+mouse wheel changes pinned window opacity</source>
             <translation>Set how much Ctrl+mouse wheel changes pinned window opacity</translation>
         </message>
         <message>
             <source>Set quality for image files saved outside the Snow Shot dialog</source>
             <translation>Set quality for image files saved outside the Snow Shot dialog</translation>
+        </message>
+        <message>
+            <source>Set sizes for text, serial numbers, symbols and brushes</source>
+            <translation>Set sizes for text, serial numbers, symbols and brushes</translation>
         </message>
         <message>
             <source>Set the border color of locked pinned screenshots</source>
@@ -5250,6 +5282,10 @@
         <message>
             <source>Set the target bitrate for each MP4 or M4A audio track</source>
             <translation>Set the target bitrate for each MP4 or M4A audio track</translation>
+        </message>
+        <message>
+            <source>Set the three stroke widths for annotations</source>
+            <translation>Set the three stroke widths for annotations</translation>
         </message>
         <message>
             <source>Set the zoom percentage levels used by the mouse wheel</source>
@@ -5468,6 +5504,14 @@
             <translation>Silent execution</translation>
         </message>
         <message>
+            <source>Size %1</source>
+            <translation>Size %1</translation>
+        </message>
+        <message>
+            <source>Size presets</source>
+            <translation>Size presets</translation>
+        </message>
+        <message>
             <source>Skin blur level</source>
             <translation>Skin blur level</translation>
         </message>
@@ -5670,6 +5714,14 @@
         <message>
             <source>Stroke style preview</source>
             <translation>Stroke style preview</translation>
+        </message>
+        <message>
+            <source>Stroke width preset %1</source>
+            <translation>Stroke width preset %1</translation>
+        </message>
+        <message>
+            <source>Stroke width presets</source>
+            <translation>Stroke width presets</translation>
         </message>
         <message>
             <source>Subtract screenshot region</source>
@@ -6108,6 +6160,14 @@
             <translation>Watermark</translation>
         </message>
         <message>
+            <source>Watermark font size %1</source>
+            <translation>Watermark font size %1</translation>
+        </message>
+        <message>
+            <source>Watermark font size presets</source>
+            <translation>Watermark font size presets</translation>
+        </message>
+        <message>
             <source>WebP</source>
             <translation>WebP</translation>
         </message>
@@ -6455,6 +6515,10 @@ Unavailable: %2</translation>
         <message>
             <source>This shortcut is temporarily disabled and released for use by other applications. It will be restored when global shortcuts are enabled and the focused window allows them</source>
             <translation>This shortcut is temporarily disabled and released for use by other applications. It will be restored when global shortcuts are enabled and the focused window allows them</translation>
+        </message>
+        <message>
+            <source>Use Win+Shift+S or Print Screen to take a screenshot</source>
+            <translation>Use Win+Shift+S or Print Screen to take a screenshot</translation>
         </message>
     </context>
     <context>

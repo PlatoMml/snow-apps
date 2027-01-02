@@ -3,6 +3,7 @@
 #include "snow_shot/shortcuts/localshortcutcontext.h"
 #include "snow_shot/storage/localshortcutconfiguration.h"
 #include "snow_shot/storage/settingsadapters.h"
+#include "snow_shot/storage/drawingpresets.h"
 #include "snow_shot/storage/floatingtoolbarsettings.h"
 #include "snow_shot/storage/screenshottoolbarlayout.h"
 
@@ -213,6 +214,18 @@ bool setColorPresetValues(const QString& key, const QVector<QColor>& colors) {
     return cache().setValue(key, values);
 }
 } // namespace
+
+QVector<int> drawing_presets::values(Group group) {
+    const auto& spec = definition(group);
+    const auto result = spec.decode(cache().value(spec.key.toString()).toArray());
+    if (result.isEmpty())
+        return QVector<int>(spec.defaults.begin(), spec.defaults.end());
+    return result;
+}
+
+bool drawing_presets::setValues(Group group, const QVector<int>& values) {
+    return cache().setValue(definition(group).key.toString(), toJson(values));
+}
 
 QVector<QColor> ScreenshotColorPresetSettings::strokeColors() const {
     return colorPresetValues(QStringLiteral("screenshot/stroke_color_presets"));
@@ -1025,8 +1038,18 @@ bool ScreenshotSettings::setLastManualSaveDirectory(const QString& directory) co
 QString ScreenshotSettings::pdfPageSize() const {
     return cache().value(QStringLiteral("screenshot/pdf_page_size")).toString();
 }
-bool ScreenshotSettings::setPdfPageSize(const QString& pageSize) const {
-    return cache().setValue(QStringLiteral("screenshot/pdf_page_size"), pageSize);
+bool ScreenshotSettings::setPdfPageSize(const QString& size) const {
+    return cache().setValue(QStringLiteral("screenshot/pdf_page_size"), size);
+}
+QString ScreenshotSettings::pdfOrientation() const {
+    return cache().value(QStringLiteral("screenshot/pdf_orientation")).toString();
+}
+bool ScreenshotSettings::setPdfOrientation(const QString& orientation) const {
+    return cache().setValue(QStringLiteral("screenshot/pdf_orientation"), orientation);
+}
+pdf::PageSettings ScreenshotSettings::pdfPage() const {
+    return {pdf::paperForKey(pdfPageSize()).value_or(pdf::PaperSize::A4),
+            pdf::orientationForKey(pdfOrientation()).value_or(pdf::Orientation::Portrait)};
 }
 
 QString ScreenshotSettings::imageFormat() const {

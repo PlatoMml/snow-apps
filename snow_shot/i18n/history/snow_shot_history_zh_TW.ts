@@ -574,28 +574,12 @@
             <translation>請輸入非負的影像間距</translation>
         </message>
         <message>
-            <source>Enter a nonnegative page margin</source>
-            <translation>請輸入非負的頁邊距</translation>
-        </message>
-        <message>
-            <source>Enter a positive paper dimension</source>
-            <translation>請輸入正數的紙張尺寸</translation>
-        </message>
-        <message>
             <source>Enter an image quality from 0% to 100%</source>
             <translation>請輸入 0% 至 100% 之間的影像品質</translation>
         </message>
         <message>
             <source>Image stitching requires too much temporary memory. Try fewer images or smaller image sizes</source>
             <translation>此影像拼接需要過多暫存記憶體。請減少影像數量或使用較小的影像</translation>
-        </message>
-        <message>
-            <source>Select a paper orientation</source>
-            <translation>請選擇紙張方向</translation>
-        </message>
-        <message>
-            <source>Select a paper size</source>
-            <translation>請選擇紙張大小</translation>
         </message>
         <message>
             <source>Select a stitching method</source>
@@ -624,14 +608,6 @@
         <message>
             <source>The image stitching layout settings are invalid</source>
             <translation>影像拼接版面設定無效</translation>
-        </message>
-        <message>
-            <source>The margins must leave a usable content area</source>
-            <translation>頁邊距必須保留可用的內容區域</translation>
-        </message>
-        <message>
-            <source>The paper dimension exceeds the PDF size limit</source>
-            <translation>紙張尺寸超過了 PDF 大小限制</translation>
         </message>
         <message>
             <source>The stitched image could not be prepared for export</source>
@@ -1074,40 +1050,8 @@
     <context>
         <name>ImageStitchingPdfSettingsWidget</name>
         <message>
-            <source>A3</source>
-            <translation>A3</translation>
-        </message>
-        <message>
-            <source>A4</source>
-            <translation>A4</translation>
-        </message>
-        <message>
-            <source>A5</source>
-            <translation>A5</translation>
-        </message>
-        <message>
-            <source>B5</source>
-            <translation>B5</translation>
-        </message>
-        <message>
             <source>Combined export</source>
             <translation>合併匯出</translation>
-        </message>
-        <message>
-            <source>Custom</source>
-            <translation>自訂</translation>
-        </message>
-        <message>
-            <source>Custom paper</source>
-            <translation>自訂紙張</translation>
-        </message>
-        <message>
-            <source>Custom paper height</source>
-            <translation>自訂紙張高度</translation>
-        </message>
-        <message>
-            <source>Custom paper width</source>
-            <translation>自訂紙張寬度</translation>
         </message>
         <message>
             <source>Eight images</source>
@@ -1126,60 +1070,24 @@
             <translation>四張影像</translation>
         </message>
         <message>
-            <source>Height</source>
-            <translation>高度</translation>
-        </message>
-        <message>
             <source>ID card</source>
             <translation>身分證</translation>
-        </message>
-        <message>
-            <source>Image size</source>
-            <translation>影像大小</translation>
         </message>
         <message>
             <source>Image spacing</source>
             <translation>影像間距</translation>
         </message>
         <message>
-            <source>Landscape</source>
-            <translation>橫向</translation>
-        </message>
-        <message>
-            <source>Legal</source>
-            <translation>Legal</translation>
-        </message>
-        <message>
-            <source>Letter</source>
-            <translation>Letter</translation>
-        </message>
-        <message>
             <source>Nine images</source>
             <translation>九張影像</translation>
-        </message>
-        <message>
-            <source>Page margin</source>
-            <translation>頁邊距</translation>
         </message>
         <message>
             <source>Page-based stitching</source>
             <translation>分頁拼接</translation>
         </message>
         <message>
-            <source>Paper orientation</source>
-            <translation>紙張方向</translation>
-        </message>
-        <message>
-            <source>Paper size</source>
-            <translation>紙張大小</translation>
-        </message>
-        <message>
             <source>Per-page export</source>
             <translation>逐頁匯出</translation>
-        </message>
-        <message>
-            <source>Portrait</source>
-            <translation>直向</translation>
         </message>
         <message>
             <source>Seven images</source>
@@ -1208,10 +1116,6 @@
         <message>
             <source>Two images</source>
             <translation>兩張影像</translation>
-        </message>
-        <message>
-            <source>Width</source>
-            <translation>寬度</translation>
         </message>
         <message>
             <source>mm</source>
@@ -2629,10 +2533,6 @@ Files:
             <translation>請在「系統設定 &gt; 隱私權與安全性 &gt; 自動化」中允許 Snow Shot 存取 Finder，然後再試一次</translation>
         </message>
         <message>
-            <source>Choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
-            <translation>請選擇與畫筆馬賽克或旋轉後的馬賽克不相交的區帶</translation>
-        </message>
-        <message>
             <source>Configure cloud upload before uploading an image</source>
             <translation>上傳影像前請先設定雲端上傳</translation>
         </message>
@@ -2709,16 +2609,28 @@ Files:
             <translation>列印功能無法使用</translation>
         </message>
         <message>
+            <source>Rasterize</source>
+            <translation>點陣化</translation>
+        </message>
+        <message>
+            <source>Rasterize first or choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
+            <translation>請先點陣化，或選擇不穿過筆刷馬賽克或已旋轉馬賽克的區域</translation>
+        </message>
+        <message>
             <source>Reset transform</source>
             <translation>重設變換</translation>
         </message>
         <message>
-            <source>Rotate clockwise by 90°</source>
-            <translation>順時針旋轉 90°</translation>
+            <source>Rotate clockwise to the next multiple of 90°</source>
+            <translation>順時針旋轉至下一個 90° 的整數倍</translation>
         </message>
         <message>
-            <source>Rotate counterclockwise by 90°</source>
-            <translation>逆時針旋轉 90°</translation>
+            <source>Rotate counterclockwise to the next multiple of 90°</source>
+            <translation>逆時針旋轉至下一個 90° 的整數倍</translation>
+        </message>
+        <message>
+            <source>Rotation angle</source>
+            <translation>旋轉角度</translation>
         </message>
         <message>
             <source>Save as file</source>

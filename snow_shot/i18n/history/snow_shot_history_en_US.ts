@@ -574,28 +574,12 @@
             <translation>Enter a nonnegative image spacing</translation>
         </message>
         <message>
-            <source>Enter a nonnegative page margin</source>
-            <translation>Enter a nonnegative page margin</translation>
-        </message>
-        <message>
-            <source>Enter a positive paper dimension</source>
-            <translation>Enter a positive paper dimension</translation>
-        </message>
-        <message>
             <source>Enter an image quality from 0% to 100%</source>
             <translation>Enter an image quality from 0% to 100%</translation>
         </message>
         <message>
             <source>Image stitching requires too much temporary memory. Try fewer images or smaller image sizes</source>
             <translation>Image stitching requires too much temporary memory. Try fewer images or smaller image sizes</translation>
-        </message>
-        <message>
-            <source>Select a paper orientation</source>
-            <translation>Select a paper orientation</translation>
-        </message>
-        <message>
-            <source>Select a paper size</source>
-            <translation>Select a paper size</translation>
         </message>
         <message>
             <source>Select a stitching method</source>
@@ -624,14 +608,6 @@
         <message>
             <source>The image stitching layout settings are invalid</source>
             <translation>The image stitching layout settings are invalid</translation>
-        </message>
-        <message>
-            <source>The margins must leave a usable content area</source>
-            <translation>The margins must leave a usable content area</translation>
-        </message>
-        <message>
-            <source>The paper dimension exceeds the PDF size limit</source>
-            <translation>The paper dimension exceeds the PDF size limit</translation>
         </message>
         <message>
             <source>The stitched image could not be prepared for export</source>
@@ -1074,40 +1050,8 @@
     <context>
         <name>ImageStitchingPdfSettingsWidget</name>
         <message>
-            <source>A3</source>
-            <translation>A3</translation>
-        </message>
-        <message>
-            <source>A4</source>
-            <translation>A4</translation>
-        </message>
-        <message>
-            <source>A5</source>
-            <translation>A5</translation>
-        </message>
-        <message>
-            <source>B5</source>
-            <translation>B5</translation>
-        </message>
-        <message>
             <source>Combined export</source>
             <translation>Combined export</translation>
-        </message>
-        <message>
-            <source>Custom</source>
-            <translation>Custom</translation>
-        </message>
-        <message>
-            <source>Custom paper</source>
-            <translation>Custom paper</translation>
-        </message>
-        <message>
-            <source>Custom paper height</source>
-            <translation>Custom paper height</translation>
-        </message>
-        <message>
-            <source>Custom paper width</source>
-            <translation>Custom paper width</translation>
         </message>
         <message>
             <source>Eight images</source>
@@ -1126,60 +1070,24 @@
             <translation>Four images</translation>
         </message>
         <message>
-            <source>Height</source>
-            <translation>Height</translation>
-        </message>
-        <message>
             <source>ID card</source>
             <translation>ID card</translation>
-        </message>
-        <message>
-            <source>Image size</source>
-            <translation>Image size</translation>
         </message>
         <message>
             <source>Image spacing</source>
             <translation>Image spacing</translation>
         </message>
         <message>
-            <source>Landscape</source>
-            <translation>Landscape</translation>
-        </message>
-        <message>
-            <source>Legal</source>
-            <translation>Legal</translation>
-        </message>
-        <message>
-            <source>Letter</source>
-            <translation>Letter</translation>
-        </message>
-        <message>
             <source>Nine images</source>
             <translation>Nine images</translation>
-        </message>
-        <message>
-            <source>Page margin</source>
-            <translation>Page margin</translation>
         </message>
         <message>
             <source>Page-based stitching</source>
             <translation>Page-based stitching</translation>
         </message>
         <message>
-            <source>Paper orientation</source>
-            <translation>Paper orientation</translation>
-        </message>
-        <message>
-            <source>Paper size</source>
-            <translation>Paper size</translation>
-        </message>
-        <message>
             <source>Per-page export</source>
             <translation>Per-page export</translation>
-        </message>
-        <message>
-            <source>Portrait</source>
-            <translation>Portrait</translation>
         </message>
         <message>
             <source>Seven images</source>
@@ -1208,10 +1116,6 @@
         <message>
             <source>Two images</source>
             <translation>Two images</translation>
-        </message>
-        <message>
-            <source>Width</source>
-            <translation>Width</translation>
         </message>
         <message>
             <source>mm</source>
@@ -2641,10 +2545,6 @@ Files:
             <translation>Allow Snow Shot to access Finder in System Settings &gt; Privacy &amp; Security &gt; Automation, then try again</translation>
         </message>
         <message>
-            <source>Choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
-            <translation>Choose a strip that does not cross a brush mosaic or a rotated mosaic</translation>
-        </message>
-        <message>
             <source>Configure cloud upload before uploading an image</source>
             <translation>Configure cloud upload before uploading an image</translation>
         </message>
@@ -2721,16 +2621,28 @@ Files:
             <translation>Printing is unavailable</translation>
         </message>
         <message>
+            <source>Rasterize</source>
+            <translation>Rasterize</translation>
+        </message>
+        <message>
+            <source>Rasterize first or choose a strip that does not cross a brush mosaic or a rotated mosaic</source>
+            <translation>Rasterize first or choose a strip that does not cross a brush mosaic or a rotated mosaic</translation>
+        </message>
+        <message>
             <source>Reset transform</source>
             <translation>Reset transform</translation>
         </message>
         <message>
-            <source>Rotate clockwise by 90°</source>
-            <translation>Rotate clockwise by 90°</translation>
+            <source>Rotate clockwise to the next multiple of 90°</source>
+            <translation>Rotate clockwise to the next multiple of 90°</translation>
         </message>
         <message>
-            <source>Rotate counterclockwise by 90°</source>
-            <translation>Rotate counterclockwise by 90°</translation>
+            <source>Rotate counterclockwise to the next multiple of 90°</source>
+            <translation>Rotate counterclockwise to the next multiple of 90°</translation>
+        </message>
+        <message>
+            <source>Rotation angle</source>
+            <translation>Rotation angle</translation>
         </message>
         <message>
             <source>Save as file</source>

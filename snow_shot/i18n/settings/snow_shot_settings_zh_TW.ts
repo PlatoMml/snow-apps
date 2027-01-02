@@ -1808,6 +1808,14 @@
             <translation>%</translation>
         </message>
         <message>
+            <source>%1 (%2)</source>
+            <translation>%1（%2）</translation>
+        </message>
+        <message>
+            <source>%1 px</source>
+            <translation>%1 px</translation>
+        </message>
+        <message>
             <source>10</source>
             <translation>10</translation>
         </message>
@@ -2070,6 +2078,10 @@
         <message>
             <source>Applies to pins created from the screenshot window</source>
             <translation>適用於從螢幕截圖視窗固定到螢幕的截圖</translation>
+        </message>
+        <message>
+            <source>Applies to standard paper sizes</source>
+            <translation>僅適用於標準紙張</translation>
         </message>
         <message>
             <source>Applies when Copy current view copies an image</source>
@@ -2420,6 +2432,10 @@
             <translation>子元素</translation>
         </message>
         <message>
+            <source>Choose a standard paper size or match the image size</source>
+            <translation>選擇標準紙張大小，或使用影像大小</translation>
+        </message>
+        <message>
             <source>Choose an image for Snow Shot's custom tray menu. Native system menus keep their system appearance. Clear the path to remove this skin</source>
             <translation>為 Snow Shot 自訂系統匣選單選擇影像。系統原生選單保留系統外觀。清空路徑可移除此佈景</translation>
         </message>
@@ -2530,10 +2546,6 @@
         <message>
             <source>Choose the microphone for MP4 and M4A recordings</source>
             <translation>選擇錄製 MP4 和 M4A 時使用的麥克風</translation>
-        </message>
-        <message>
-            <source>Choose the page size for manually and automatically saved PDF files</source>
-            <translation>選擇手動和自動儲存 PDF 檔案時使用的頁面大小</translation>
         </message>
         <message>
             <source>Choose the preferred API for screenshots and current-monitor captures; auto uses WGC on HDR displays and GDI otherwise</source>
@@ -2900,6 +2912,14 @@
             <translation>核心應用程式設定</translation>
         </message>
         <message>
+            <source>Could not open Windows Default apps settings</source>
+            <translation>無法開啟 Windows 預設應用程式設定</translation>
+        </message>
+        <message>
+            <source>Could not register Snow Shot in Windows Default apps</source>
+            <translation>無法在 Windows 預設應用程式中註冊 Snow Shot</translation>
+        </message>
+        <message>
             <source>Crash reports</source>
             <translation>當機報告</translation>
         </message>
@@ -3030,6 +3050,14 @@
         <message>
             <source>Default</source>
             <translation>預設</translation>
+        </message>
+        <message>
+            <source>Default PDF page size</source>
+            <translation>PDF 預設頁面大小</translation>
+        </message>
+        <message>
+            <source>Default app</source>
+            <translation>預設應用程式</translation>
         </message>
         <message>
             <source>Default device</source>
@@ -3676,10 +3704,6 @@
             <translation>影像縮放效果</translation>
         </message>
         <message>
-            <source>Image size</source>
-            <translation>影像大小</translation>
-        </message>
-        <message>
             <source>Image splitting</source>
             <translation>影像分割</translation>
         </message>
@@ -3818,10 +3842,6 @@
         <message>
             <source>Korean V5</source>
             <translation>韓語 V5</translation>
-        </message>
-        <message>
-            <source>Landscape A4</source>
-            <translation>橫向 A4</translation>
         </message>
         <message>
             <source>Language</source>
@@ -4228,6 +4248,10 @@
             <translation>在獨立視窗中翻譯選取的文字</translation>
         </message>
         <message>
+            <source>Open settings</source>
+            <translation>開啟設定</translation>
+        </message>
+        <message>
             <source>Open the folder where recorded videos are saved</source>
             <translation>開啟儲存錄製影片的資料夾</translation>
         </message>
@@ -4276,8 +4300,8 @@
             <translation>PDF</translation>
         </message>
         <message>
-            <source>PDF page size</source>
-            <translation>PDF 頁面大小</translation>
+            <source>PDF paper orientation</source>
+            <translation>PDF 紙張方向</translation>
         </message>
         <message>
             <source>PNG</source>
@@ -4458,10 +4482,6 @@
         <message>
             <source>Play/pause</source>
             <translation>播放/暫停</translation>
-        </message>
-        <message>
-            <source>Portrait A4</source>
-            <translation>直向 A4</translation>
         </message>
         <message>
             <source>Power QoS</source>
@@ -5172,12 +5192,24 @@
             <translation>伺服器位址</translation>
         </message>
         <message>
+            <source>Set Snow Shot as your default screenshot app (MS-SCREENCLIP) to quickly launch it with system screenshot shortcuts</source>
+            <translation>將 Snow Shot 設為預設的截圖應用程式（MS-SCREENCLIP），即可透過系統截圖快速鍵快速啟動 Snow Shot 進行截圖</translation>
+        </message>
+        <message>
+            <source>Set font sizes for the watermark tool</source>
+            <translation>設定浮水印工具的字型大小</translation>
+        </message>
+        <message>
             <source>Set how much Ctrl+mouse wheel changes pinned window opacity</source>
             <translation>設定 Ctrl+滑鼠滾輪調整固定到螢幕視窗不透明度的步長</translation>
         </message>
         <message>
             <source>Set quality for image files saved outside the Snow Shot dialog</source>
             <translation>設定在 Snow Shot 對話框以外儲存的影像檔案品質</translation>
+        </message>
+        <message>
+            <source>Set sizes for text, serial numbers, symbols and brushes</source>
+            <translation>設定文字、序號、符號和筆刷的大小</translation>
         </message>
         <message>
             <source>Set the border color of locked pinned screenshots</source>
@@ -5250,6 +5282,10 @@
         <message>
             <source>Set the target bitrate for each MP4 or M4A audio track</source>
             <translation>設定每條 MP4 或 M4A 音軌的目標位元率</translation>
+        </message>
+        <message>
+            <source>Set the three stroke widths for annotations</source>
+            <translation>設定標註的三種描邊寬度</translation>
         </message>
         <message>
             <source>Set the zoom percentage levels used by the mouse wheel</source>
@@ -5468,6 +5504,14 @@
             <translation>靜默執行</translation>
         </message>
         <message>
+            <source>Size %1</source>
+            <translation>大小 %1</translation>
+        </message>
+        <message>
+            <source>Size presets</source>
+            <translation>大小預設</translation>
+        </message>
+        <message>
             <source>Skin blur level</source>
             <translation>佈景模糊程度</translation>
         </message>
@@ -5670,6 +5714,14 @@
         <message>
             <source>Stroke style preview</source>
             <translation>描邊樣式預覽</translation>
+        </message>
+        <message>
+            <source>Stroke width preset %1</source>
+            <translation>描邊寬度預設 %1</translation>
+        </message>
+        <message>
+            <source>Stroke width presets</source>
+            <translation>描邊寬度預設</translation>
         </message>
         <message>
             <source>Subtract screenshot region</source>
@@ -6108,6 +6160,14 @@
             <translation>浮水印</translation>
         </message>
         <message>
+            <source>Watermark font size %1</source>
+            <translation>浮水印字型大小 %1</translation>
+        </message>
+        <message>
+            <source>Watermark font size presets</source>
+            <translation>浮水印字型大小預設</translation>
+        </message>
+        <message>
             <source>WebP</source>
             <translation>WebP</translation>
         </message>
@@ -6455,6 +6515,10 @@ Unavailable: %2</source>
         <message>
             <source>This shortcut is temporarily disabled and released for use by other applications. It will be restored when global shortcuts are enabled and the focused window allows them</source>
             <translation>此快速鍵已暫時停用並取消註冊，其他應用程式可以使用此按鍵組合。啟用全域快速鍵且目前焦點視窗允許使用時，將恢復此快速鍵</translation>
+        </message>
+        <message>
+            <source>Use Win+Shift+S or Print Screen to take a screenshot</source>
+            <translation>使用 Win+Shift+S 或 Print Screen 擷取螢幕畫面</translation>
         </message>
     </context>
     <context>
